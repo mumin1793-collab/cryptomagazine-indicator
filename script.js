@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const APPLY_ENDPOINT = '';
+  const APPLY_ENDPOINT = 'https://script.google.com/macros/s/AKfycbycvCbMwfude7TBMevxj5RsGZ5lwL2S7M4lwNjQjEAkDkwMM0_zwCFsEexdPtX6TUDL/exec';
   const doc = document;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -261,6 +261,7 @@
     const phoneInput = doc.getElementById('f-phone');
     const messageInput = doc.getElementById('f-message');
     const agreeInput = doc.getElementById('f-agree');
+    const websiteInput = doc.getElementById('f-website');
     const noteText = doc.getElementById('form-note-text');
     const note = form.querySelector('.form-note');
     const noteDefault = noteText ? noteText.textContent : '';
@@ -289,6 +290,15 @@
     });
     nameInput.addEventListener('input', () => setError('name', ''));
     agreeInput.addEventListener('change', () => setError('agree', ''));
+
+    const buildSource = () => {
+      const href = window.location.href;
+      const referrer = doc.referrer || '';
+      if (referrer && referrer.indexOf(window.location.origin) !== 0) {
+        return (href + ' ← ' + referrer).slice(0, 250);
+      }
+      return href.slice(0, 250);
+    };
 
     const validate = () => {
       let valid = true;
@@ -327,6 +337,8 @@
         name: nameInput.value.trim(),
         phone: phoneInput.value.trim(),
         message: messageInput ? messageInput.value.trim() : '',
+        website: websiteInput ? websiteInput.value : '',
+        source: buildSource(),
         agreedAt: new Date().toISOString()
       };
       submitBtn.classList.add('is-loading');
@@ -337,10 +349,13 @@
         if (APPLY_ENDPOINT) {
           const response = await fetch(APPLY_ENDPOINT, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow'
           });
           if (!response.ok) throw new Error('request-failed');
+          const result = await response.json().catch(() => ({ ok: true }));
+          if (result && result.ok === false) throw new Error('request-rejected');
         } else {
           await new Promise((resolve) => window.setTimeout(resolve, 900));
         }
