@@ -1591,11 +1591,27 @@ button {
 }
 
 .case-stage {
+  display: grid;
   min-width: 0;
 }
 
+.case-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.65s ease, transform 0.65s var(--ease), visibility 0s linear 0.65s;
+}
+
 .case-panel.is-active {
-  animation: casePanelIn 0.55s var(--ease) both;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  z-index: 1;
+  transition: opacity 0.65s ease, transform 0.65s var(--ease), visibility 0s;
 }
 
 .case-panel__media {
@@ -1633,6 +1649,12 @@ button {
   padding: 0;
   background: #0b110f;
   cursor: default;
+  transform: scale(1.025);
+  transition: transform 1.8s var(--ease);
+}
+
+.case-panel.is-active .case-panel__media--video {
+  transform: none;
 }
 
 .case-panel__media--video video {
@@ -1642,14 +1664,6 @@ button {
   object-fit: cover;
   pointer-events: none;
   user-select: none;
-}
-
-.case-panel.is-active .case-panel__media--video {
-  animation: caseMediaIn 0.7s var(--ease) both;
-}
-
-.case-panel.is-active .case-panel__info {
-  animation: caseInfoIn 0.55s var(--ease) 0.08s both;
 }
 
 .case-panel__info {
@@ -3168,21 +3182,6 @@ button {
 @keyframes suiteTicker {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
-}
-
-@keyframes casePanelIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes caseMediaIn {
-  from { opacity: 0.35; transform: scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes caseInfoIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
 }
 
 @keyframes fadeUp {

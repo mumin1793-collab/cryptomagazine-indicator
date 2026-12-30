@@ -190,7 +190,6 @@
     if (!tabs.length || !panels.length) return;
     const board = panels[0].closest('.case-board') || panels[0];
     const videos = panels.map((panel) => panel.querySelector('[data-case-video]'));
-    const lastIndex = panels.length - 1;
     let activeIndex = 0;
     let inView = false;
 
@@ -206,7 +205,7 @@
       if (!video || !inView || doc.hidden) return;
       const attempt = video.play();
       if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
-      const next = videos[activeIndex + 1];
+      const next = videos[(activeIndex + 1) % videos.length];
       if (next && next.preload !== 'auto') next.preload = 'auto';
     };
 
@@ -227,7 +226,7 @@
       panels.forEach((panel, i) => {
         const active = i === target;
         panel.classList.toggle('is-active', active);
-        panel.hidden = !active;
+        panel.setAttribute('aria-hidden', String(!active));
         const video = videos[i];
         if (!video) return;
         if (!active) {
@@ -249,8 +248,8 @@
       video.muted = true;
       video.defaultMuted = true;
       video.addEventListener('ended', () => {
-        if (index === lastIndex || index !== activeIndex) return;
-        activate(index + 1);
+        if (index !== activeIndex) return;
+        activate((index + 1) % panels.length);
       });
       video.addEventListener('timeupdate', () => {
         if (index !== activeIndex) return;
