@@ -989,30 +989,19 @@ button {
 .pain-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 18px;
 }
 
 .pain-card {
   position: relative;
   overflow: hidden;
-  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
   border-radius: 20px;
   border: 1px solid var(--line);
   background: #fff;
   box-shadow: var(--shadow-soft);
   transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s ease;
-}
-
-.pain-card::after {
-  content: "“";
-  position: absolute;
-  top: 2px;
-  right: 16px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 84px;
-  line-height: 1;
-  color: rgba(255, 122, 26, 0.13);
-  pointer-events: none;
 }
 
 .pain-card:hover {
@@ -1021,19 +1010,39 @@ button {
   box-shadow: 0 20px 40px rgba(224, 101, 12, 0.1);
 }
 
-.pain-ico {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  background: var(--orange-soft);
-  color: var(--orange-dark);
-  font-size: 23px;
+.pain-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0c1826;
+}
+
+.pain-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+
+.pain-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 18, 28, 0) 58%, rgba(6, 18, 28, 0.32) 100%);
+  pointer-events: none;
+}
+
+.pain-card:hover .pain-photo img {
+  transform: scale(1.05);
+}
+
+.pain-body {
+  padding: 20px 22px 24px;
 }
 
 .pain-card h3 {
-  margin-top: 16px;
   font-size: 19.5px;
   font-weight: 800;
   letter-spacing: -0.03em;
