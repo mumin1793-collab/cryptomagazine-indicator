@@ -188,23 +188,79 @@
     const tabs = Array.from(doc.querySelectorAll('[data-case-tab]'));
     const panels = Array.from(doc.querySelectorAll('[data-case-panel]'));
     if (!tabs.length || !panels.length) return;
+    const board = panels[0].closest('.case-board') || panels[0];
+    const videos = panels.map((panel) => panel.querySelector('[data-case-video]'));
+    const lastIndex = panels.length - 1;
+    let activeIndex = 0;
+    let inView = false;
 
-    const activate = (id) => {
-      tabs.forEach((tab) => {
-        const active = tab.dataset.caseTab === id;
+    const setProgress = (index, ratio) => {
+      const tab = tabs[index];
+      if (!tab) return;
+      const clamped = Math.max(0, Math.min(ratio || 0, 1));
+      tab.style.setProperty('--case-progress', clamped.toFixed(4));
+    };
+
+    const playActive = () => {
+      const video = videos[activeIndex];
+      if (!video || !inView || doc.hidden) return;
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      const next = videos[activeIndex + 1];
+      if (next && next.preload !== 'auto') next.preload = 'auto';
+    };
+
+    const pauseActive = () => {
+      const video = videos[activeIndex];
+      if (video) video.pause();
+    };
+
+    const activate = (index) => {
+      const target = (index + panels.length) % panels.length;
+      activeIndex = target;
+      tabs.forEach((tab, i) => {
+        const active = i === target;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;
       });
-      panels.forEach((panel) => {
-        const active = panel.dataset.casePanel === id;
+      panels.forEach((panel, i) => {
+        const active = i === target;
         panel.classList.toggle('is-active', active);
         panel.hidden = !active;
+        const video = videos[i];
+        if (!video) return;
+        if (!active) {
+          video.pause();
+          return;
+        }
+        try {
+          video.currentTime = 0;
+        } catch (error) {
+          /* noop */
+        }
       });
+      setProgress(target, 0);
+      playActive();
     };
 
+    videos.forEach((video, index) => {
+      if (!video) return;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.addEventListener('ended', () => {
+        if (index === lastIndex || index !== activeIndex) return;
+        activate(index + 1);
+      });
+      video.addEventListener('timeupdate', () => {
+        if (index !== activeIndex) return;
+        const duration = video.duration;
+        if (duration && Number.isFinite(duration)) setProgress(index, video.currentTime / duration);
+      });
+    });
+
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab.dataset.caseTab));
+      tab.addEventListener('click', () => activate(index));
       tab.addEventListener('keydown', (event) => {
         const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
         if (!keys.includes(event.key)) return;
@@ -212,10 +268,30 @@
         const direction = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
         const next = tabs[(index + direction + tabs.length) % tabs.length];
         next.focus();
-        activate(next.dataset.caseTab);
+        activate(tabs.indexOf(next));
       });
     });
-    activate(tabs[0].dataset.caseTab);
+
+    doc.addEventListener('visibilitychange', () => {
+      if (doc.hidden) pauseActive();
+      else playActive();
+    });
+
+    activate(0);
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (inView) playActive();
+          else pauseActive();
+        });
+      }, { threshold: 0.3 });
+      observer.observe(board);
+    } else {
+      inView = true;
+      playActive();
+    }
   }
 
   function initLightbox() {
