@@ -2060,40 +2060,6 @@ button {
   color: rgba(255, 255, 255, 0.62);
 }
 
-.proof-hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 40px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.65);
-  text-align: center;
-  line-height: 1.55;
-}
-
-.proof-hint .ico {
-  font-size: 16px;
-  color: var(--orange-light);
-}
-
-.proof-note {
-  max-width: 60em;
-  margin: 16px auto 0;
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.48);
-  line-height: 1.7;
-  text-align: center;
-  word-break: keep-all;
-}
-
-.proof-cta {
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-}
-
 /* ---------- 07 Context ---------- */
 
 .context-answer {
@@ -4020,13 +3986,6 @@ button {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-  }
-
-  .proof-cta .btn {
-    width: 100%;
-    padding-left: 16px;
-    padding-right: 16px;
-    font-size: 15px;
   }
 
   .mobile-cta {
