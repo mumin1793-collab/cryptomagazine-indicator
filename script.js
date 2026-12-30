@@ -65,7 +65,7 @@
           const rect = applySection.getBoundingClientRect();
           hideForApply = rect.top < window.innerHeight * 0.82 && rect.bottom > 100;
         }
-        const show = y > 620 && !hideForApply;
+        const show = y > 380 && !hideForApply;
         mobileCta.classList.toggle('is-visible', show);
         mobileCta.setAttribute('aria-hidden', String(!show));
         mobileCta.inert = !show;
