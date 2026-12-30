@@ -323,11 +323,9 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!validate()) return;
-      const experience = form.querySelector('input[name="experience"]:checked');
       const payload = {
         name: nameInput.value.trim(),
         phone: phoneInput.value.trim(),
-        experience: experience ? experience.value : '',
         message: messageInput ? messageInput.value.trim() : '',
         agreedAt: new Date().toISOString()
       };
